@@ -175,62 +175,69 @@ PostgreSQL stores the catalog, the readings, and the incident so the explanation
 erDiagram
   SERVERS ||--o{ SERVICES : hosts
   SERVERS ||--o{ METRIC_SAMPLES : records
-  SERVICES ||--o{ SERVICE_DEPENDENCIES : depends_on
-  SERVICES ||--o{ EVENTS : raises
   SERVERS ||--o{ EVENTS : raises
+  SERVICES ||--o{ EVENTS : raises
+  SERVICES ||--o{ SERVICE_DEPENDENCIES : dependent
+  SERVICES ||--o{ SERVICE_DEPENDENCIES : dependency
   SERVICES ||--o{ CHANGE_MARKERS : deploys
+  SERVICES ||--o{ INCIDENTS : top_candidate
   INCIDENTS ||--o{ INCIDENT_EVENTS : includes
   EVENTS ||--o{ INCIDENT_EVENTS : linked
-  INCIDENTS }o--|| SERVICES : top_candidate
   INCIDENTS ||--o{ RECOMMENDATIONS : suggests
 
   SERVERS {
-    uuid id
+    uuid id PK
     text name
     text hostname
     text environment
     text status
   }
   SERVICES {
-    uuid id
-    uuid server_id
+    uuid id PK
+    uuid server_id FK
     text name
   }
   SERVICE_DEPENDENCIES {
-    uuid id
-    uuid dependent_service_id
-    uuid dependency_service_id
+    uuid id PK
+    uuid dependent_service_id FK
+    uuid dependency_service_id FK
   }
   METRIC_SAMPLES {
-    uuid id
-    uuid server_id
-    numeric cpu_memory_disk_network
+    uuid id PK
+    uuid server_id FK
+    numeric cpu
+    numeric memory
+    numeric disk
+    numeric network
     timestamptz recorded_at
   }
   EVENTS {
-    uuid id
-    text signal
+    uuid id PK
+    uuid server_id FK
+    uuid service_id FK
     text severity
+    text description
     timestamptz triggered_at
   }
   CHANGE_MARKERS {
-    uuid id
-    uuid service_id
+    uuid id PK
+    uuid service_id FK
+    text description
     timestamptz occurred_at
   }
   INCIDENTS {
-    uuid id
+    uuid id PK
     text status
     numeric risk_score
-    uuid top_service_id
+    uuid top_service_id FK
   }
   INCIDENT_EVENTS {
-    uuid incident_id
-    uuid event_id
+    uuid incident_id PK
+    uuid event_id PK
   }
   RECOMMENDATIONS {
-    uuid id
-    uuid incident_id
+    uuid id PK
+    uuid incident_id FK
     text instruction
   }
 ```
